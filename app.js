@@ -1,3 +1,4 @@
+// Board Object
 const gameboard = (() => {
     const rows = 3;
     const columns = 3;
@@ -13,42 +14,88 @@ const gameboard = (() => {
         }
     }
 
+    const checkBoard = function(playerChar, positionRow, positionColumn) {
+        if (board[positionRow][positionColumn] !== " ") {
+            console.log("Cannot use this position");
+        } else {
+            updateBoard(playerChar, positionRow, positionColumn);
+        }
+    }
+
     const updateBoard = function (playerChar, positionRow, positionColumn) {
         board[positionRow][positionColumn] = playerChar;
+        console.log(board);
     }
 
     const displayBoard = function () {
         console.log(board);
     }
 
-    return {start, updateBoard, displayBoard}
+    return {start, checkBoard, displayBoard}
 })();
 
-function Player(name, char) {
+////////////////////////////////////////////////////////////
+// Player Object
+function Player(name, boardChar) {
     const playerName = name;
-    const playerChar = char;
+    const playerChar = boardChar;
     let score = 0;
 
-    const showName = function () {
-        console.log(playerName);
-    }
-
     const displayScore = function () {
-        console.log (`Player ${playerName} current score is ${score}`);
+        console.log (`${playerName} current score is ${score}`);
     }
 
     const addPoint = function () {
+        console.log (`${playerName} has score a point`);
         score += 1;
     }
 
-    return {showName, displayScore, addPoint};
+    return {displayScore, addPoint};
 }
 
+////////////////////////////////////////////////////////////
+// Game Object
+const gameflow = (() => {
+    let boardInput = 0;
+
+    const playRound = function ()  {
+        do {
+            boardInput = parseInt(prompt("Select a number between 1 - 9"));
+            console.log(boardInput);
+        } while (!([1,2,3,4,5,6,7,8,9].includes(boardInput)));
+        return boardInput;
+    }
+
+    const getInputRow = function () {
+        return (Math.floor((boardInput - 1) / 3));
+    }
+
+    const getInputColumn = function () {
+        return (Math.floor((boardInput - 1) % 3));
+    }
+
+    return {playRound, getInputRow, getInputColumn}
+})();
+
+////////////////////////////////////////////////////////////
+// Game Object
 const game = (() => {
-    const playerOne = Player(name="Player One", "X");
-    const playerTwo = Player(name="Player Two", "O");
+    const playerOne = Player("Player One", "X");
+    const playerTwo = Player("Player Two", "O");
+    let boardInput;
+    let inputRow;
+    let inputColumn;
+
     gameboard.start();
     gameboard.displayBoard();
-    playerOne.showName();
-    playerTwo.showName();
+
+    boardInput = gameflow.playRound();
+    console.log("Board Input:",boardInput);
+    inputRow = gameflow.getInputRow();
+    console.log("Input Row: ", inputRow);
+    inputColumn = gameflow.getInputColumn();
+    console.log("Input Column: ", inputColumn);
+
+    gameboard.checkBoard("X", inputRow, inputColumn)
+    gameboard.displayBoard();
 })();
