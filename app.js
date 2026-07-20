@@ -11,14 +11,16 @@ const gameboard = (() => {
             for (let column = 0; column < columns; column++) {
                 board[row][column] = " ";
             }
-        }
+        }   
     }
 
     const checkBoard = function(playerChar, positionRow, positionColumn) {
         if (board[positionRow][positionColumn] !== " ") {
             console.log("Cannot use this position");
+            return false;
         } else {
             updateBoard(playerChar, positionRow, positionColumn);
+            return true;
         }
     }
 
@@ -50,7 +52,11 @@ function Player(name, boardChar) {
         score += 1;
     }
 
-    return {displayScore, addPoint};
+    const returnPlayerChar = function () {
+        return playerChar;
+    }
+
+    return {displayScore, addPoint, returnPlayerChar};
 }
 
 ////////////////////////////////////////////////////////////
@@ -82,20 +88,34 @@ const gameflow = (() => {
 const game = (() => {
     const playerOne = Player("Player One", "X");
     const playerTwo = Player("Player Two", "O");
+    let activePlayer = playerOne;
     let boardInput;
     let inputRow;
     let inputColumn;
+    let validInput;
+    let count = 0;
 
     gameboard.start();
     gameboard.displayBoard();
 
-    boardInput = gameflow.playRound();
-    console.log("Board Input:",boardInput);
-    inputRow = gameflow.getInputRow();
-    console.log("Input Row: ", inputRow);
-    inputColumn = gameflow.getInputColumn();
-    console.log("Input Column: ", inputColumn);
+    do {
+        boardInput = gameflow.playRound();
+        inputRow = gameflow.getInputRow();
+        inputColumn = gameflow.getInputColumn();
 
-    gameboard.checkBoard("X", inputRow, inputColumn)
-    gameboard.displayBoard();
+        validInput = gameboard.checkBoard(activePlayer.returnPlayerChar(), inputRow, inputColumn);
+        gameboard.displayBoard();
+
+        if (validInput) {
+            if (activePlayer === playerOne) {
+                activePlayer = playerTwo;
+            } else {
+                activePlayer = playerOne;
+            }
+            count += 1;
+            console.log("Count = ", count);
+        }
+
+    } while (count < 9);
+
 })();
