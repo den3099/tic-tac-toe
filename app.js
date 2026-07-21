@@ -3,6 +3,18 @@ const gameboard = (() => {
     const rows = 3;
     const columns = 3;
     let board = [];
+    const winCondition = [
+        [[0, 0], [0, 1], [0, 2]],
+        [[1, 0], [1, 1], [1, 2]],
+        [[2, 0], [2, 1], [2, 2]],
+        
+        [[0, 0], [1, 0], [2, 0]],
+        [[0, 1], [1, 1], [2, 1]],
+        [[0, 2], [1, 2], [2, 2]],
+        
+        [[0, 0], [1, 1], [2, 2]],
+        [[0, 2], [1, 1], [2, 0]]
+    ];
 
     const start = function () {
         board = [];
@@ -11,7 +23,8 @@ const gameboard = (() => {
             for (let column = 0; column < columns; column++) {
                 board[row][column] = " ";
             }
-        }   
+        } 
+        displayBoard(); 
     }
 
     const checkBoard = function(playerChar, positionRow, positionColumn) {
@@ -26,14 +39,35 @@ const gameboard = (() => {
 
     const updateBoard = function (playerChar, positionRow, positionColumn) {
         board[positionRow][positionColumn] = playerChar;
-        console.log(board);
+        displayBoard();
     }
 
     const displayBoard = function () {
         console.log(board);
     }
 
-    return {start, checkBoard, displayBoard}
+    function checkWinCondition () {   
+        for (let line of winCondition) { 
+            let position1 = line[0];
+            let position2 = line[1];
+            let position3 = line[2];
+
+            let condition1 = board[position1[0]][position1[1]] === board[position2[0]][position2[1]];
+            let condition2 = board[position2[0]][position2[1]] === board[position3[0]][position3[1]];
+            let condition3 = board[position1[0]][position1[1]] !== " "
+                            && board[position2[0]][position2[1]] !== " "
+                            && board[position3[0]][position3[1]] !== " ";
+
+            if (condition1 && condition2 && condition3) {
+                console.log(line);
+                console.log(board);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    return {start, checkBoard, displayBoard, checkWinCondition}
 })();
 
 ////////////////////////////////////////////////////////////
@@ -42,6 +76,10 @@ function Player(name, boardChar) {
     const playerName = name;
     const playerChar = boardChar;
     let score = 0;
+
+    const displayPlayerName = function () {
+        return playerName;
+    }
 
     const displayScore = function () {
         console.log (`${playerName} current score is ${score}`);
@@ -56,7 +94,7 @@ function Player(name, boardChar) {
         return playerChar;
     }
 
-    return {displayScore, addPoint, returnPlayerChar};
+    return {displayPlayerName, displayScore, addPoint, returnPlayerChar};
 }
 
 ////////////////////////////////////////////////////////////
@@ -93,29 +131,38 @@ const game = (() => {
     let inputRow;
     let inputColumn;
     let validInput;
-    let count = 0;
+    let count = 1;
+    let winCheck = false;
 
     gameboard.start();
-    gameboard.displayBoard();
 
     do {
+        console.log(`${activePlayer.displayPlayerName()}'s turn`);
         boardInput = gameflow.playRound();
         inputRow = gameflow.getInputRow();
         inputColumn = gameflow.getInputColumn();
 
         validInput = gameboard.checkBoard(activePlayer.returnPlayerChar(), inputRow, inputColumn);
-        gameboard.displayBoard();
 
         if (validInput) {
+            winCheck = gameboard.checkWinCondition();
+            count += 1;
+
+            if (winCheck) {
+                console.log(`${activePlayer.displayPlayerName()} wins`);
+                return
+            } else if (count > 9) {
+                console.log("It's a tie");
+                return
+            }
+
             if (activePlayer === playerOne) {
                 activePlayer = playerTwo;
             } else {
                 activePlayer = playerOne;
             }
-            count += 1;
-            console.log("Count = ", count);
         }
 
-    } while (count < 9);
+    } while (!winCheck);
 
 })();
