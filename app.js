@@ -98,7 +98,7 @@ function Player(name, boardChar) {
 }
 
 ////////////////////////////////////////////////////////////
-// Game Object
+// Gameflow Object
 const gameflow = (() => {
     let boardInput = 0;
 
@@ -134,35 +134,62 @@ const game = (() => {
     let count = 1;
     let winCheck = false;
 
-    gameboard.start();
+    const playGame = function () {
+        gameboard.start();
+        roundHandler();
+    }
 
-    do {
-        console.log(`${activePlayer.displayPlayerName()}'s turn`);
+    const inputHandler = function () {
         boardInput = gameflow.playRound();
         inputRow = gameflow.getInputRow();
         inputColumn = gameflow.getInputColumn();
-
         validInput = gameboard.checkBoard(activePlayer.returnPlayerChar(), inputRow, inputColumn);
+        return validInput;
+    }
 
-        if (validInput) {
-            winCheck = gameboard.checkWinCondition();
-            count += 1;
-
-            if (winCheck) {
-                console.log(`${activePlayer.displayPlayerName()} wins`);
-                return
-            } else if (count > 9) {
-                console.log("It's a tie");
-                return
-            }
-
-            if (activePlayer === playerOne) {
-                activePlayer = playerTwo;
-            } else {
-                activePlayer = playerOne;
-            }
+    const changeActivePlayer = function () {
+        if (activePlayer === playerOne) {
+            activePlayer = playerTwo;
+        } else {
+            activePlayer = playerOne;
         }
+    }
 
-    } while (!winCheck);
+    const winnerHandler = function () {
+        console.log(`${activePlayer.displayPlayerName()} wins`);
+        activePlayer.addPoint();
+        playerOne.displayScore();
+        playerTwo.displayScore();
+    }
 
+    const tieHandler = function () {
+        console.log("It's a tie");
+        playerOne.displayScore();
+        playerTwo.displayScore();
+    }
+
+    const roundHandler = function () {
+        do {
+            console.log(`${activePlayer.displayPlayerName()}'s turn`);
+            validInput = inputHandler();
+
+            if (validInput) {
+                winCheck = gameboard.checkWinCondition();
+                count += 1;
+
+                if (winCheck) {
+                    winnerHandler();
+                    return
+                } else if (count > 9) {
+                    tieHandler();
+                    return
+                }
+
+                changeActivePlayer();
+            }
+
+        } while (!winCheck);
+    }
+
+    return {playGame};
 })();
