@@ -8,23 +8,56 @@
     <script src="app.js" defer></script>
 </head>
 <body>
-    <h1>Tic Tac Toe</h1>
-    <div id="game-btns">
-        <button class="game-btns" id="start-btn">Start Game</button>
-        <button class="game-btns" id="reset-btn">Reset Game</button>
-    </div>
-    <section id="game">
-        <h2><span>Player</span>'s turn</h2>
+    <section id="game-info">
+        <h1>Tic Tac Toe</h1>
+        <div id="game-btns">
+            <button class="game-btns" id="start-btn">Start Game</button>
+            <button class="game-btns" id="reset-btn">Reset Game</button>
+        </div>
+        <h2><span id="active-player">Player</span>'s turn</h2>
+    </section>
+    
+    <section id="game-section">
         <div class="player" id="player-one">
-            <p><span>Player 1</span></p>
-            <p>Wins: <span>0</span></p>
+            <p><span id="player-one-name">Player 1</span></p>
+            <p>Wins: <span id="player-one-score">0</span></p>
+            <button class="change-name-btn" id="change-p1">Change Name</button>
+            <dialog id="dialog-p1">
+                <form id="name-input-1">
+                    <label for="name-p1">New Name</label>
+                    <input type="text" id="name-p1" name="name" placeholder="Player 1">
+                    <button type="submit" id="confirm-btn-p1">Confirm</button>
+                    <button type="button" id="cancel-btn-p1">Cancel</button>
+                </form>
+            </dialog>
         </div>
 
-        <div id="gameboard"></div>
+        <div id="gameboard">
+            <div class="board-square" id="square-1" data-value="1"></div>
+            <div class="board-square" id="square-2" data-value="2"></div>
+            <div class="board-square" id="square-3" data-value="3"></div>
+
+            <div class="board-square" id="square-4" data-value="4"></div>
+            <div class="board-square" id="square-5" data-value="5"></div>
+            <div class="board-square" id="square-6" data-value="6"></div>
+
+            <div class="board-square" id="square-7" data-value="7"></div>
+            <div class="board-square" id="square-8" data-value="8"></div>
+            <div class="board-square" id="square-9" data-value="9"></div>
+        </div>
 
         <div class="player" id="player-two">
-            <p><span>Player 2</span></p>
-            <p>Wins: <span>0</span></p>
+            <p><span id="player-two-name">Player 2</span></p>
+            <p>Wins: <span id="player-two-score">0</span></p>
+            <button class="change-name-btn" id="change-p2">Change Name</button>
+            <dialog id="dialog-p2">
+                <form id="name-input-2">
+                    <label for="name-p2">New Name</label>
+                    <input type="text" id="name-p2" name="name" placeholder="Player 2">
+                    <button type="submit" id="confirm-btn-p2">Confirm</button>
+                    <button type="button" id="cancel-btn-p2">Cancel</button>
+                </form>
+            </dialog>
         </div>
     </section>
 </body>

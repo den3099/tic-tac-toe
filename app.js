@@ -27,12 +27,13 @@ const gameboard = (() => {
         displayBoard(); 
     }
 
-    const checkBoard = function(playerChar, positionRow, positionColumn) {
+    const checkBoard = function(playerChar, positionRow, positionColumn, square) {
         if (board[positionRow][positionColumn] !== " ") {
             console.log("Cannot use this position");
             return false;
         } else {
             updateBoard(playerChar, positionRow, positionColumn);
+            dom.updateBoard(playerChar, square);
             return true;
         }
     }
@@ -73,7 +74,7 @@ const gameboard = (() => {
 ////////////////////////////////////////////////////////////
 // Player Object
 function Player(name, boardChar) {
-    const playerName = name;
+    let playerName = name;
     const playerChar = boardChar;
     let score = 0;
 
@@ -81,20 +82,28 @@ function Player(name, boardChar) {
         return playerName;
     }
 
+    const changePlayerName = function (newName) {
+        playerName = newName;
+    }
+
     const displayScore = function () {
         console.log (`${playerName} current score is ${score}`);
+        return score;
     }
 
     const addPoint = function () {
-        console.log (`${playerName} has score a point`);
         score += 1;
+    }
+
+    const resetPoint = function () {
+        score = 0;
     }
 
     const returnPlayerChar = function () {
         return playerChar;
     }
 
-    return {displayPlayerName, displayScore, addPoint, returnPlayerChar};
+    return {displayPlayerName, changePlayerName, displayScore, addPoint, resetPoint, returnPlayerChar};
 }
 
 ////////////////////////////////////////////////////////////
@@ -102,11 +111,8 @@ function Player(name, boardChar) {
 const gameflow = (() => {
     let boardInput = 0;
 
-    const playRound = function ()  {
-        do {
-            boardInput = parseInt(prompt("Select a number between 1 - 9"));
-            console.log(boardInput);
-        } while (!([1,2,3,4,5,6,7,8,9].includes(boardInput)));
+    const playRound = function (input)  {
+        boardInput = parseInt(input);
         return boardInput;
     }
 
@@ -133,17 +139,33 @@ const game = (() => {
     let validInput;
     let count = 1;
     let winCheck = false;
+    let isGameOver = false;
 
     const playGame = function () {
+        activePlayer = playerOne;
+        isGameOver = false;
+        dom.cleanBoard();
         gameboard.start();
-        roundHandler();
+        dom.updatePlayerTurn(activePlayer);
     }
 
-    const inputHandler = function () {
-        boardInput = gameflow.playRound();
+    const resetGame = function () {
+        activePlayer = playerOne;
+        isGameOver = false;
+        playerOne.resetPoint();
+        playerTwo.resetPoint();
+        dom.changeDisplayedScore(1, playerOne.displayScore());
+        dom.changeDisplayedScore(2, playerTwo.displayScore());
+        dom.cleanBoard();
+        gameboard.start();
+        dom.updatePlayerTurn(activePlayer);
+    }
+
+    const inputHandler = function (square, squareInput) {
+        boardInput = gameflow.playRound(squareInput);
         inputRow = gameflow.getInputRow();
         inputColumn = gameflow.getInputColumn();
-        validInput = gameboard.checkBoard(activePlayer.returnPlayerChar(), inputRow, inputColumn);
+        validInput = gameboard.checkBoard(activePlayer.returnPlayerChar(), inputRow, inputColumn, square);
         return validInput;
     }
 
@@ -168,28 +190,160 @@ const game = (() => {
         playerTwo.displayScore();
     }
 
-    const roundHandler = function () {
-        do {
-            console.log(`${activePlayer.displayPlayerName()}'s turn`);
-            validInput = inputHandler();
+    const roundHandler = function (square, squareInput) {
+        if (isGameOver) {
+            return;
+        }
+        console.log(`${activePlayer.displayPlayerName()}'s turn`);
+        validInput = inputHandler(square, squareInput);
 
-            if (validInput) {
-                winCheck = gameboard.checkWinCondition();
-                count += 1;
+        if (validInput) {
+            winCheck = gameboard.checkWinCondition();
+            count += 1;
 
-                if (winCheck) {
-                    winnerHandler();
-                    return
-                } else if (count > 9) {
-                    tieHandler();
-                    return
-                }
-
-                changeActivePlayer();
+            if (winCheck) {
+                winnerHandler();
+                count = 1;
+                dom.changeDisplayedScore(1, playerOne.displayScore());
+                dom.changeDisplayedScore(2, playerTwo.displayScore());
+                isGameOver = true;
+                return isGameOver;
+            } else if (count > 9) {
+                tieHandler();
+                count = 1;
+                isGameOver = true;
+                return isGameOver;
             }
 
-        } while (!winCheck);
+            changeActivePlayer();
+            dom.updatePlayerTurn(activePlayer);
+        }
     }
 
-    return {playGame};
+    const nameHandler = function (player, newName) {
+        if (player === 1) {
+            playerOne.changePlayerName(newName);
+        } else if (player === 2) {
+            playerTwo.changePlayerName(newName);
+        }
+    }
+
+    return {playGame, resetGame, roundHandler, nameHandler};
+})();
+
+////////////////////////////////////////////////////////////
+// DOM Object
+const dom = (() => {
+    const btns = document.getElementById("game-btns");
+    const gameSection = document.getElementById("game-section");
+
+    const changeNamePlayerOne = document.getElementById("change-p1");
+    const changeNamePlayerTwo = document.getElementById("change-p2");
+    const dialogPlayerOne = document.getElementById("dialog-p1");
+    const dialogPlayerTwo = document.getElementById("dialog-p2");
+    const nameInputPlayerOne = document.getElementById("name-input-1");
+    const nameInputPlayerTwo = document.getElementById("name-input-2");
+    const cancelBtnPlayerOne = document.getElementById("cancel-btn-p1");
+    const cancelBtnPlayerTwo = document.getElementById("cancel-btn-p2");
+
+    const playerOneDisplayedName = document.getElementById("player-one-name");
+    const playerTwoDisplayedName = document.getElementById("player-two-name");
+    const playerOneDisplayedScore = document.getElementById("player-one-score");
+    const playerTwoDisplayedScore= document.getElementById("player-two-score");
+
+
+    const iconX = `
+        <svg viewBox="0 0 100 100" class="icon-x">
+            <line x1="20" y1="20" x2="80" y2="80" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+            <line x1="80" y1="20" x2="20" y2="80" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+    `;
+
+    const iconO = `
+        <svg viewBox="0 0 100 100" class="icon-o">
+            <circle cx="50" cy="50" r="30" stroke="currentColor" stroke-width="12" fill="none"/>
+        </svg>
+    `;
+
+    btns.addEventListener("click", (event) => {
+        let target = event.target.id;
+        if (target === "start-btn") {
+            game.playGame();
+        } else if (target === "reset-btn") {
+            game.resetGame();
+        }
+    });
+
+    gameSection.addEventListener("click", (event) => {
+        let target = event.target;
+        if (target.className === "board-square") {
+            game.roundHandler(target, target.dataset.value);
+        }
+    });
+
+    /// New Name Dialog Prompts
+    changeNamePlayerOne.addEventListener("click", () => {
+        dialogPlayerOne.showModal();
+    });
+
+    changeNamePlayerTwo.addEventListener("click", () => {
+        dialogPlayerTwo.showModal();
+    });
+
+    nameInputPlayerOne.addEventListener("submit", (event) => {
+        let newPlayerOneName = changePlayerName(event);
+        game.nameHandler(1, newPlayerOneName);
+        playerOneDisplayedName.textContent = newPlayerOneName;
+        dialogPlayerOne.close();
+    });
+
+    nameInputPlayerTwo.addEventListener("submit", (event) => {
+        let newPlayerTwoName = changePlayerName(event);
+        game.nameHandler(2, newPlayerTwoName);
+        playerTwoDisplayedName.textContent = newPlayerTwoName;
+        dialogPlayerTwo.close();
+    });
+
+    cancelBtnPlayerOne.addEventListener("click", () => {
+        dialogPlayerOne.close();
+    });
+
+    cancelBtnPlayerTwo.addEventListener("click", () => {
+        dialogPlayerTwo.close();
+    });
+    //
+
+    const changePlayerName = function (event) {
+        event.preventDefault();
+        return event.target.name.value;
+    }
+
+    const changeDisplayedScore = function (player, score) {
+        if (player === 1) {
+            playerOneDisplayedScore.textContent = score;
+        } else if (player === 2) {
+            playerTwoDisplayedScore.textContent = score;
+        }
+    }
+
+    const updatePlayerTurn = function (player) {
+        const currentPlayer = document.getElementById("active-player");
+        currentPlayer.textContent = player.displayPlayerName();
+    }
+
+    const updateBoard = function (playerChar, target) {
+        if (playerChar === "X") {
+            target.innerHTML = iconX;
+        } else if (playerChar === "O") {
+            target.innerHTML = iconO;
+        }
+    }
+
+    const cleanBoard = function () {
+        const squares = document.querySelectorAll(".board-square");
+        squares.forEach(square => square.innerHTML = "");
+    }
+
+    return {changeDisplayedScore, updatePlayerTurn, updateBoard, cleanBoard};
+
 })();
